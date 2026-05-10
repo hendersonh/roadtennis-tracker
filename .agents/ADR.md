@@ -114,3 +114,40 @@ We will implement the `/brain-read` (Startup) and `/brain-write` (Shutdown) hook
   * **Strong Alignment**: Follows standard AGK/AG lifecycle practices natively.
 * **Negative**:
   * Relies on the active state of the `agent-memory` MCP server being available and initialized in the runtime.
+
+---
+
+## ADR-003: Player Model Schema Expansion
+
+**Status: ACCEPTED**  
+**Date: 2026-05-10**  
+**Deciders: Antigravity & User**
+
+---
+
+### Decision Statement (Y-Statement)
+
+In the context of **supporting authentic demographic profiles for 20 real Barbados players on the standings board**,
+facing **the need to store aliases, genders, ages, and private contact information (emails, phones)**,
+we decided to **expand the Player model schema in `prisma/schema.prisma` with optional demographic fields (`alias`, `gender`, `age`) and protect private contact fields within server-side select bounds**,
+and against **creating separate tables for player details or exposing contact PII publicly**,
+to achieve **rich standings visualization, secure PII isolation (ADR-001 boundary alignment), and 100% database type-safety**,
+accepting that **Prisma Client generation must be run for both dev and test databases sequentially**.
+
+---
+
+### Context
+To make the Road Tennis Tracker authentic, we populated the system with 20 real Barbadian legends. These players have real tournament aliases, ages, and genders, which are key for the leaderboard. Additionally, registering new players requires capturing email and phone number parameters which represent PII, and must be secured via server actions.
+
+### Considered Options
+* **Option A**: Inline field expansion in the `Player` model (Chosen).
+* **Option B**: Create a separate `PlayerDetails` relation table.
+* **Option C**: Maintain unstructured JSON metadata column for demographics.
+
+### Consequences
+* **Positive**:
+  * Unified single-table queries with optimal performance (no expensive joins needed).
+  * Direct field type-safety inside Prisma.
+  * Easy projection of safe fields (`alias`, `gender`, `age`) while hiding contact PII.
+* **Negative**:
+  * Schema change requires resetting test databases and running client regeneration.
