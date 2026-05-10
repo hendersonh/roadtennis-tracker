@@ -185,6 +185,12 @@ a {
   border-color: hsl(var(--color-accent) / 0.25);
 }
 
+.badge-pink {
+  background: hsl(330 100% 65% / 0.1);
+  color: hsl(330 100% 65%);
+  border-color: hsl(330 100% 65% / 0.2);
+}
+
 /* Grid Layouts */
 .dashboard-grid {
   display: grid;

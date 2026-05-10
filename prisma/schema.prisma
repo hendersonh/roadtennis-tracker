@@ -14,8 +14,11 @@ datasource db {
 model Player {
   id               String   @id @default(cuid())
   name             String
+  alias            String?  // Player's alias/nickname
+  gender           String?  // Player's gender
   email            String?  // Private PII
   phone            String?  // Private PII
+  age              Int?     // Player's age
   eloRating        Float    @default(1500.0)
   wins             Int      @default(0)
   losses           Int      @default(0)

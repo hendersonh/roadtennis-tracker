@@ -9,6 +9,9 @@ export async function getPlayers() {
     select: {
       id: true,
       name: true,
+      alias: true,
+      gender: true,
+      age: true,
       eloRating: true,
       wins: true,
       losses: true,
@@ -53,12 +56,26 @@ export async function getMatches() {
   });
 }
 
-export async function registerPlayer(name: string) {
+export async function registerPlayer(
+  name: string,
+  extra?: {
+    alias?: string | null;
+    gender?: string | null;
+    age?: number | null;
+    email?: string | null;
+    phone?: string | null;
+  }
+) {
   if (!name.trim()) throw new Error("Player name cannot be empty.");
 
   const player = await prisma.player.create({
     data: {
       name: name.trim(),
+      alias: extra?.alias?.trim() || null,
+      gender: extra?.gender?.trim() || null,
+      age: extra?.age || null,
+      email: extra?.email?.trim() || null,
+      phone: extra?.phone?.trim() || null,
       eloRating: 1500.0,
       wins: 0,
       losses: 0,
@@ -67,6 +84,9 @@ export async function registerPlayer(name: string) {
     select: {
       id: true,
       name: true,
+      alias: true,
+      gender: true,
+      age: true,
       eloRating: true,
       wins: true,
       losses: true,

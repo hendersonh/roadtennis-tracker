@@ -18,6 +18,9 @@ import { registerPlayer, finalizeMatch, generateTournament, resetTournament, get
 interface Player {
   id: string;
   name: string;
+  alias?: string | null;
+  gender?: string | null;
+  age?: number | null;
   eloRating: number;
   wins: number;
   losses: number;
@@ -70,6 +73,11 @@ export default function DashboardClient({
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newPlayerName, setNewPlayerName] = useState("");
+  const [newPlayerAlias, setNewPlayerAlias] = useState("");
+  const [newPlayerGender, setNewPlayerGender] = useState("");
+  const [newPlayerAge, setNewPlayerAge] = useState<number | "">("");
+  const [newPlayerEmail, setNewPlayerEmail] = useState("");
+  const [newPlayerPhone, setNewPlayerPhone] = useState("");
   
   // Match Finalization States
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
@@ -88,9 +96,20 @@ export default function DashboardClient({
 
     startTransition(async () => {
       try {
-        const newlyCreated = await registerPlayer(newPlayerName);
+        const newlyCreated = await registerPlayer(newPlayerName, {
+          alias: newPlayerAlias || null,
+          gender: newPlayerGender || null,
+          age: newPlayerAge ? Number(newPlayerAge) : null,
+          email: newPlayerEmail || null,
+          phone: newPlayerPhone || null,
+        });
         setPlayers((prev) => [newlyCreated, ...prev]);
         setNewPlayerName("");
+        setNewPlayerAlias("");
+        setNewPlayerGender("");
+        setNewPlayerAge("");
+        setNewPlayerEmail("");
+        setNewPlayerPhone("");
         setShowAddModal(false);
       } catch (err: unknown) {
         const errMsg = err instanceof Error ? err.message : "Failed to register player.";
@@ -326,6 +345,8 @@ export default function DashboardClient({
                   <tr style={{ borderBottom: "1px solid hsl(var(--border-color))", color: "hsl(var(--text-secondary))", fontSize: "0.85rem", textTransform: "uppercase" }}>
                     <th style={{ padding: "16px" }}>Rank</th>
                     <th style={{ padding: "16px" }}>Player</th>
+                    <th style={{ padding: "16px" }}>Age</th>
+                    <th style={{ padding: "16px" }}>Gender</th>
                     <th style={{ padding: "16px" }}>ELO Rating</th>
                     <th style={{ padding: "16px" }}>Record (W - L)</th>
                     <th style={{ padding: "16px" }}>Walkovers</th>
@@ -338,7 +359,26 @@ export default function DashboardClient({
                       <td style={{ padding: "16px", fontWeight: "bold" }}>
                         {idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}`}
                       </td>
-                      <td style={{ padding: "16px", fontWeight: 600 }}>{player.name}</td>
+                      <td style={{ padding: "16px" }}>
+                        <div style={{ fontWeight: 600 }}>{player.name}</div>
+                        {player.alias && (
+                          <div style={{ fontSize: "0.8rem", color: "hsl(var(--color-accent))", fontWeight: 500, marginTop: "2px" }}>
+                            &quot;{player.alias}&quot;
+                          </div>
+                        )}
+                      </td>
+                      <td style={{ padding: "16px", color: "hsl(var(--text-secondary))", fontWeight: 500 }}>
+                        {player.age || "—"}
+                      </td>
+                      <td style={{ padding: "16px" }}>
+                        {player.gender ? (
+                          <span className={`badge ${player.gender.toLowerCase() === "female" ? "badge-pink" : "badge-blue"}`}>
+                            {player.gender}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
                       <td style={{ padding: "16px", color: "hsl(var(--color-accent))", fontWeight: "bold", fontFamily: "var(--font-mono)" }}>
                         {Math.round(player.eloRating)}
                       </td>
@@ -357,7 +397,7 @@ export default function DashboardClient({
                   ))}
                   {filteredPlayers.length === 0 && (
                     <tr>
-                      <td colSpan={6} style={{ padding: "32px", textAlign: "center", color: "hsl(var(--text-muted))" }}>
+                      <td colSpan={8} style={{ padding: "32px", textAlign: "center", color: "hsl(var(--text-muted))" }}>
                         No players found matching &quot;{searchQuery}&quot;
                       </td>
                     </tr>
@@ -786,21 +826,132 @@ export default function DashboardClient({
           <div className="glass-panel animate-fade-in" style={{ width: "100%", maxWidth: "450px", padding: "32px", background: "hsl(var(--bg-panel))" }}>
             <h3 style={{ fontSize: "1.5rem", marginBottom: "16px", color: "white" }}>Register New Athlete</h3>
             <form onSubmit={handleAddPlayer}>
-              <div style={{ marginBottom: "20px" }}>
-                <label htmlFor="player-name-input" style={{ display: "block", color: "hsl(var(--text-secondary))", fontSize: "0.85rem", marginBottom: "8px", fontWeight: 500 }}>Player Full Name</label>
+              <div style={{ marginBottom: "16px" }}>
+                <label htmlFor="player-name-input" style={{ display: "block", color: "hsl(var(--text-secondary))", fontSize: "0.85rem", marginBottom: "6px", fontWeight: 500 }}>Player Full Name</label>
                 <input 
                   id="player-name-input"
                   type="text" 
                   value={newPlayerName}
                   onChange={(e) => setNewPlayerName(e.target.value)}
-                  placeholder="e.g. Anderson 'Super' Yearwood"
+                  placeholder="e.g. Mark Griffith"
                   required
                   style={{
                     width: "100%",
                     background: "hsl(var(--bg-obsidian))",
                     border: "1px solid hsl(var(--border-color))",
                     borderRadius: "8px",
-                    padding: "12px",
+                    padding: "10px 12px",
+                    color: "white",
+                    fontSize: "0.95rem",
+                    outline: "none"
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: "16px" }}>
+                <label htmlFor="player-alias-input" style={{ display: "block", color: "hsl(var(--text-secondary))", fontSize: "0.85rem", marginBottom: "6px", fontWeight: 500 }}>Alias / Nickname</label>
+                <input 
+                  id="player-alias-input"
+                  type="text" 
+                  value={newPlayerAlias}
+                  onChange={(e) => setNewPlayerAlias(e.target.value)}
+                  placeholder="e.g. Venom"
+                  style={{
+                    width: "100%",
+                    background: "hsl(var(--bg-obsidian))",
+                    border: "1px solid hsl(var(--border-color))",
+                    borderRadius: "8px",
+                    padding: "10px 12px",
+                    color: "white",
+                    fontSize: "0.95rem",
+                    outline: "none"
+                  }}
+                />
+              </div>
+
+              <div style={{ display: "flex", gap: "12px", marginBottom: "16px" }}>
+                <div style={{ flex: 1 }}>
+                  <label htmlFor="player-age-input" style={{ display: "block", color: "hsl(var(--text-secondary))", fontSize: "0.85rem", marginBottom: "6px", fontWeight: 500 }}>Age</label>
+                  <input 
+                    id="player-age-input"
+                    type="number" 
+                    value={newPlayerAge}
+                    onChange={(e) => setNewPlayerAge(e.target.value === "" ? "" : Number(e.target.value))}
+                    placeholder="e.g. 28"
+                    min="1"
+                    max="120"
+                    style={{
+                      width: "100%",
+                      background: "hsl(var(--bg-obsidian))",
+                      border: "1px solid hsl(var(--border-color))",
+                      borderRadius: "8px",
+                      padding: "10px 12px",
+                      color: "white",
+                      fontSize: "0.95rem",
+                      outline: "none"
+                    }}
+                  />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label htmlFor="player-gender-select" style={{ display: "block", color: "hsl(var(--text-secondary))", fontSize: "0.85rem", marginBottom: "6px", fontWeight: 500 }}>Gender</label>
+                  <select 
+                    id="player-gender-select"
+                    value={newPlayerGender}
+                    onChange={(e) => setNewPlayerGender(e.target.value)}
+                    style={{
+                      width: "100%",
+                      background: "hsl(var(--bg-obsidian))",
+                      border: "1px solid hsl(var(--border-color))",
+                      borderRadius: "8px",
+                      padding: "10px 12px",
+                      color: "white",
+                      fontSize: "0.95rem",
+                      outline: "none"
+                    }}
+                  >
+                    <option value="" style={{ background: "hsl(var(--bg-panel))" }}>Select Gender</option>
+                    <option value="Male" style={{ background: "hsl(var(--bg-panel))" }}>Male</option>
+                    <option value="Female" style={{ background: "hsl(var(--bg-panel))" }}>Female</option>
+                    <option value="Other" style={{ background: "hsl(var(--bg-panel))" }}>Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: "16px" }}>
+                <label htmlFor="player-email-input" style={{ display: "block", color: "hsl(var(--text-secondary))", fontSize: "0.85rem", marginBottom: "6px", fontWeight: 500 }}>Email Address (Private PII)</label>
+                <input 
+                  id="player-email-input"
+                  type="email" 
+                  value={newPlayerEmail}
+                  onChange={(e) => setNewPlayerEmail(e.target.value)}
+                  placeholder="e.g. venom.griffith@gmail.com"
+                  style={{
+                    width: "100%",
+                    background: "hsl(var(--bg-obsidian))",
+                    border: "1px solid hsl(var(--border-color))",
+                    borderRadius: "8px",
+                    padding: "10px 12px",
+                    color: "white",
+                    fontSize: "0.95rem",
+                    outline: "none"
+                  }}
+                />
+              </div>
+
+              <div style={{ marginBottom: "24px" }}>
+                <label htmlFor="player-phone-input" style={{ display: "block", color: "hsl(var(--text-secondary))", fontSize: "0.85rem", marginBottom: "6px", fontWeight: 500 }}>Phone Number (Private PII)</label>
+                <input 
+                  id="player-phone-input"
+                  type="text" 
+                  value={newPlayerPhone}
+                  onChange={(e) => setNewPlayerPhone(e.target.value)}
+                  placeholder="e.g. +1 (246) 555-0101"
+                  style={{
+                    width: "100%",
+                    background: "hsl(var(--bg-obsidian))",
+                    border: "1px solid hsl(var(--border-color))",
+                    borderRadius: "8px",
+                    padding: "10px 12px",
                     color: "white",
                     fontSize: "0.95rem",
                     outline: "none"

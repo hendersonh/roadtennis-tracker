@@ -39,7 +39,8 @@ We have officially designed and locked in a professional, transaction-safe **Ser
 * **Status**: **COMPLETED & VERIFIED**.
 * **Changes**: Secured Next.js Server Actions in `src/app/actions.ts` to selectively query and return only safe, non-PII player attributes, completely excluding private `email` and `phone` data.
 
-### 🏆 Phase 2: GUI-Driven Tournament Brackets (In Progress)
+### 🏆 Phase 2: GUI-Driven Tournament Brackets
+* **Status**: **COMPLETED & VERIFIED**.
 * **Task 1: Add Winner Promotion Helper**: Refactor `finalizeMatch` to check parent nodes and auto-promote winners.
 * **Task 2: Implement `generateTournament` Server Action**: Core mathematical seeding transaction.
 * **Task 3: Implement `resetTournament` Server Action**: Safe bracket wiping.
@@ -49,6 +50,7 @@ We have officially designed and locked in a professional, transaction-safe **Ser
 * **Task 7: Integrate Bracket Score Finalization**: Clicking cards opens scoring modal.
 
 ### 🧪 Phase 3: Validation & Tests
+* **Status**: **COMPLETED & VERIFIED**.
 * **Task 8: Write Seeding & Promotion Math Tests**: Vitest assertions covering seeding and byes.
 * **Task 9: Run Integrity & Lint Audits**: Execute compile check, lint, and full test suite.
 
@@ -59,3 +61,12 @@ We have officially designed and locked in a professional, transaction-safe **Ser
 * **ELO math engine**: `src/backend/rankings/elo.ts` (100% test coverage).
 * **Rankings transactions**: `src/backend/rankings/service.ts`.
 * **Prisma schema**: `prisma/schema.prisma` (reusing `Player`, `Match`, and `BracketNode` structures).
+
+---
+
+## 👥 Phase 4: Real Barbados Players Integration
+* **Status**: **COMPLETED & VERIFIED**.
+* **Task 10: Seeding Real Barbados Legends**: Added 20 real player profiles with realistic age, gender, and aliases.
+* **Task 11: Display Demographic Fields**: Rendered nickname beneath the player names, and added Age and Gender columns with stylish blue/pink badges.
+* **Task 12: Secure registration fields**: Added a comprehensive registration form modal that accepts demographic & PII parameters safely.
+* **Memory Reference (Artifact Pointer)**: Refer to the `added_20_players_validation` memory inside the long-term memory bank for complete E2E test runs, validation logs, and browser screenshots.
