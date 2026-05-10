@@ -1,0 +1,24 @@
+{
+  "name": "RoadTennisTracker",
+  "version": "1.0.0",
+  "config_version": "2.0",
+  "personas": ["@database", "@security", "@reliability", "@pr-reviewer"],
+  "environment": {
+    "tools": ["uv", "npx"],
+    "deny_list": ["rm -rf /", "prisma migrate reset", "drop table", "git push --force"],
+    "ask_list": ["npm install", "prisma db push"]
+  },
+  "hooks": {
+    "startup": ["/brain-read", "/verify-schema-sync", "/check-tournament-time"],
+    "post_migration": ["/sync-rules-to-schema", "/run-integrity-check"],
+    "pre_commit": ["pnpm lint", "vitest run", "/security-audit"],
+    "shutdown": ["/brain-write", "/git-commit-handoff"]
+  },
+  "commands": {
+    "bracket-init": "scaffold-tournament --players $1",
+    "audit-rankings": "verify-elo-consistency",
+    "quizme": "red-team-logic-check",
+    "set-time": "simulate-future-state --date $1",
+    "validate-all": "run-full-suite && generate-health-report"
+  }
+}

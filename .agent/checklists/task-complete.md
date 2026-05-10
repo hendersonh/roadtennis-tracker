@@ -1,0 +1,6 @@
+- [ ] **Tests**: 80% line coverage for ranking/scoring logic.
+- [ ] **Linting**: 0 errors in `ruff` and `pnpm lint`.
+- [ ] **Governance**: `AGENT_MAP.yaml` updated; ADR transitioned to ACCEPTED.
+- [ ] **Type-Safety**: Zod schema validation verified.
+- [ ] **Visuals**: Walkthrough.md contains screenshots/video proof.
+- [ ] **Performance**: Query Performance Report attached for new tables.

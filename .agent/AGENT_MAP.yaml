@@ -1,0 +1,17 @@
+project: RoadTennisTracker
+version: 1.0.0
+status: active-development
+last_sync: 2026-05-10
+architecture:
+  frontend: Next.js (App Router)
+  backend: Node.js / Prisma
+  db: SQLite / Prisma
+inventory:
+  - path: /src/app
+    description: Frontend dashboard and magnetic tiles
+  - path: /prisma/schema.prisma
+    description: Core tournament and ranking schema
+  - path: /src/backend/rankings
+    description: ELO and mathematical logic
+  - path: /scripts
+    description: Command-line scaffolding, auditing, and health scripts

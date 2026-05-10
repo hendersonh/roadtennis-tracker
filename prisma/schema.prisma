@@ -1,0 +1,70 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id               String   @id @default(cuid())
+  name             String
+  email            String?  // Private PII
+  phone            String?  // Private PII
+  eloRating        Float    @default(1500.0)
+  wins             Int      @default(0)
+  losses           Int      @default(0)
+  walkovers        Int      @default(0) // Walkover protection metrics
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  matchesAsPlayer1 Match[]  @relation("Player1")
+  matchesAsPlayer2 Match[]  @relation("Player2")
+  wonMatches       Match[]  @relation("Winner")
+
+  // Fast indexing for player leaderboards/standings
+  @@index([eloRating])
+}
+
+model Match {
+  id           String       @id @default(cuid())
+  round        Int
+  status       String       @default("SCHEDULED") // SCHEDULED, LIVE, COMPLETED, WALKOVER
+  player1Id    String?
+  player2Id    String?
+  player1      Player?      @relation("Player1", fields: [player1Id], references: [id])
+  player2      Player?      @relation("Player2", fields: [player2Id], references: [id])
+  player1Score Int?
+  player2Score Int?
+  walkover     Boolean      @default(false)
+  winnerId     String?
+  winner       Player?      @relation("Winner", fields: [winnerId], references: [id])
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  bracketNode  BracketNode?
+
+  // High coverage indexing to satisfy the No-Scan Policy
+  @@index([player1Id])
+  @@index([player2Id])
+  @@index([status])
+  @@index([round])
+}
+
+model BracketNode {
+  id         String        @id @default(cuid())
+  round      Int
+  position   Int
+  matchId    String?       @unique
+  match      Match?        @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  parentId   String?
+  parent     BracketNode?  @relation("ParentChild", fields: [parentId], references: [id])
+  children   BracketNode[] @relation("ParentChild")
+
+  // Indexes to speed up tree traversals and round rendering
+  @@index([parentId])
+  @@index([round, position])
+}
