@@ -193,10 +193,10 @@ export default function DashboardClient({
 
   // Compute stats metrics dynamically
   const activePlayersCount = players.length;
-  const totalWalkoversCount = players.reduce((acc, p) => acc + p.walkovers, 0);
+  const systemWalkoversCount = matches.filter(m => m.status === "WALKOVER").length;
   const overallMatchesPlayed = matches.filter(m => m.status === "COMPLETED" || m.status === "WALKOVER").length;
   const walkoverPercentage = overallMatchesPlayed > 0 
-    ? ((totalWalkoversCount / overallMatchesPlayed) * 100).toFixed(1) 
+    ? ((systemWalkoversCount / overallMatchesPlayed) * 100).toFixed(1) 
     : "0.0";
 
   // Compute distinct rounds in active tournament
